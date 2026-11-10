@@ -5,6 +5,7 @@
       "api": "openai-completions",
       "apiKey": "local",
       "models": [
+        { "id": "swift","contextWindow":65536},
         { "id": "qwen3.8-bare","contextWindow":65536},
         { "id": "qwen3.8","contextWindow":65536}
       ]

@@ -150,7 +150,8 @@
     "custom/temps":{
        "exec": "~/.config/waybar/scripts/temps.sh",
        "return-type": "json",
-       "interval": 10
+       "interval": 10,
+       "on-click": "exec kitty nvtop"
     },
     //"temperature": {
     //    // "thermal-zone": 2,

@@ -57,20 +57,6 @@ mkdir -p ~/.config/wofi
 ln -sf "$DOTFILES_DIR/config/wofi/config" ~/.config/wofi/config
 ln -sf "$DOTFILES_DIR/config/wofi/style.css" ~/.config/wofi/style.css
 
-#SDDM (blue/orange theme + wallpaper; needs sudo)
-if command -v sudo >/dev/null 2>&1; then
-    echo "Installing SDDM theme (needs sudo)..."
-    sudo mkdir -p /usr/local/share/sddm/themes/blueorange /etc/sddm.conf.d
-    sudo cp -r "$DOTFILES_DIR/config/sddm/theme/blueorange/." /usr/local/share/sddm/themes/blueorange/
-    sudo tee /etc/sddm.conf.d/90-dotfiles.conf >/dev/null <<EOF
-[Theme]
-Current=blueorange
-Wallpaper=$HOME/BACKGROUND
-EOF
-else
-    echo "sudo not found, skipping SDDM theme"
-fi
-
 echo "Symlinks done,reloading hyprland"
 
 hyprctl reload
