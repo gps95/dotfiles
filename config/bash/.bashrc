@@ -15,6 +15,11 @@ PS1='\[\033[0;33m\][\u@\h \W ]\$\[\033[0m\] '
 alias ll='ls -la'
 alias cdy='ypick cd'
 
+# Convert md to pdf
+md2pdf() {
+  pandoc "$1" -o "$2" --pdf-engine=xelatex
+}
+
 # Pi
 # pi agent (docker sandbox in ~/localAi).
 # Configure tools on the fly inside pi: /tools, /web, /bash (see tools.ts extension)
