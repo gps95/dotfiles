@@ -17,7 +17,7 @@ alias cdy='ypick cd'
 
 # Convert md to pdf
 md2pdf() {
-  pandoc "$1" -o "$2" --pdf-engine=xelatex
+  pandoc "$1" -o "${2:-${1%.md}.pdf}" --pdf-engine=xelatex
 }
 
 # Pi
