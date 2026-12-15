@@ -31,6 +31,26 @@ models:
       -H 1024
       -W 1024
 
+  qwen4:
+    cmd: >-
+      llama-server
+      --model /models/Qwen/Qwen4/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+      --ple /models/Qwen/Qwen4/Qwen4-35B-A3B-ngram-BF16.gguf
+      --port ${PORT}
+
+      --n-gpu-layers 99
+      --threads 4
+      --threads-batch 4
+
+      --parallel 1
+      --flash-attn on
+      --jinja
+      --no-reasoning-preserve
+
+      --cache-type-k q4_0
+      --cache-type-v q4_0
+      --ctx-size 32768
+
   swift:
     cmd: >-
       llama-server

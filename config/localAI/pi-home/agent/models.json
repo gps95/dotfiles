@@ -6,6 +6,10 @@
       "apiKey": "local",
       "models": [
         {
+          "id": "qwen4",
+          "contextWindow": 32768
+        },
+        {
           "id": "swift",
           "contextWindow": 65536
         },

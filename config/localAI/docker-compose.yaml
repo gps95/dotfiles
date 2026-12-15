@@ -1,14 +1,14 @@
 services:     
   # ---- LLama Swap ----
   llama-swap:
-    image: ghcr.io/mostlygeek/llama-swap:unified-vulkan
+    image: ghcr.io/mostlygeek/llama-swap:rocm
     container_name: llama-swap
     restart: unless-stopped
     ports:
       - "127.0.0.1:8081:8080"
     volumes:
       - ./aimodels:/models
-      - ./llama-swap-config.yaml:/etc/llama-swap/config/config.yaml #hot reloads on config change
+      - ./llama-swap-config.yaml:/app/config.yaml #hot reloads on config change
     devices:
       - /dev/kfd
       - /dev/dri
