@@ -15,7 +15,7 @@ yazi
 thunar
 freecad
 code
-steam
+steam #needs multilib: sudo pacman -Sy --needed multilib && sudo pacman -Syu
 
 #Main tools
 git
@@ -32,6 +32,7 @@ htop
 btop
 bluetui
 impala
+nvim #yazi open menu (yazi.toml) + pi sessions extension
 smbclient
 #mounts smb as a folder
 cifs-utils
@@ -40,7 +41,8 @@ tailscale
 gvfs-smb
 #fuzzy search
 fzf
-
+pandoc
+texlive-core
 
 #Fonts
 ttf-nerd-fonts-symbols

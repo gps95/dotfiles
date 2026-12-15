@@ -7,11 +7,13 @@
  *
  * Commands:
  *   /web   — toggle web tools. /web on|off to set. Default: ON.
- *   /bash  — toggle bash-guard. /bash on|off to set. Default: OFF.
+ *   /bash  — toggle bash-guard. /bash on|off to set. Default: ON.
  *
  * bash-guard: while enabled, blocks bash-tool commands that invoke JS runtimes
  * (node, bun, deno) — a JS runtime can fetch anything, spawn anything, touch any
  * file, and read all env vars, so it is a full escape hatch from the tool set.
+ * It also blocks `git commit` and `git push`; all other git commands
+ * (status, log, diff, show, …) remain allowed.
  *
  * Env overrides (take precedence over the state file; used by the agent
  * profiles pifiles/piguared in ~/.bashrc):
@@ -33,7 +35,7 @@ interface State {
   webTools: boolean;
   bashGuard: boolean;
 }
-const DEFAULTS: State = { webTools: true, bashGuard: false };
+const DEFAULTS: State = { webTools: true, bashGuard: true };
 const STATE_FILE = path.join(os.homedir(), ".pi", "agent", "tools-state.json");
 
 function loadState(): State {
@@ -210,6 +212,13 @@ const webFetchTool = defineTool({
 // Add e.g. "curl", "wget" to also block plain network tools.
 const BLOCKED_RUNTIMES = ["node", "bun", "deno"];
 
+// git subcommands blocked while the guard is on (all other git commands,
+// e.g. status/log/diff/show, are allowed).
+const BLOCKED_GIT_SUBCOMMANDS = ["commit", "push"];
+
+// git global options that consume a value argument (e.g. `git -C dir commit`)
+const GIT_OPTS_WITH_ARG = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-project"]);
+
 function blockedRuntime(cmd: string): string | undefined {
   // Split into segments at shell operators and command substitutions,
   // then inspect the first real token of each segment.
@@ -235,6 +244,16 @@ function blockedRuntime(cmd: string): string | undefined {
     const word = (toks[i] ?? "").replace(/^[^a-zA-Z0-9._-]*/, ""); // strip leading "("
     const base = word.split("/").pop() ?? ""; // handle /path/to/node
     if (BLOCKED_RUNTIMES.includes(base)) return base;
+    if (base === "git") {
+      // skip git global flags (and their value args) to reach the subcommand
+      let j = i + 1;
+      while (toks[j] && toks[j].startsWith("-")) {
+        if (GIT_OPTS_WITH_ARG.has(toks[j])) j++; // skip the value
+        j++;
+      }
+      const sub = (toks[j] ?? "").replace(/^-*/, "");
+      if (BLOCKED_GIT_SUBCOMMANDS.includes(sub)) return `git ${sub}`;
+    }
   }
   return undefined;
 }
@@ -262,7 +281,7 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.registerCommand("bash", {
-    description: "Toggle bash-guard (blocks node/bun/deno in the bash tool). /bash to toggle, /bash on|off to set. Default: off.",
+    description: "Toggle bash-guard (blocks node/bun/deno and git commit/push in the bash tool). /bash to toggle, /bash on|off to set. Default: on.",
     handler: (args, ctx) => {
       const a = args.trim().toLowerCase();
       const s = loadState();
@@ -346,7 +365,7 @@ export default function (pi: ExtensionAPI) {
     if (hit) {
       return {
         block: true,
-        reason: `bash-guard: '${hit}' is blocked in the bash tool. Use the web_search/web_fetch tools for network work, or run the unguarded profile.`,
+        reason: `bash-guard: '${hit}' is blocked in the bash tool. For git, read commands (status/log/diff/show) are allowed — commits/pushes are not. Use the web_search/web_fetch tools for network work, or run the unguarded profile.`,
       };
     }
   });
